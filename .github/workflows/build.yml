@@ -14,8 +14,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle assembleDebug --no-daemon
+      - name: Build
+        run: |
+          file=$(find . -name settings.gradle | head -n 1)
+          if [ -z "$file" ]; then
+            echo "settings.gradle nei. Repo te ja ache:"
+            find . -type f -not -path './.git/*'
+            exit 1
+          fi
+          cd "$(dirname "$file")"
+          gradle assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/istii_lingo.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: istii_lingo-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: istii_lingo.apk
