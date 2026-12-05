@@ -91,7 +91,7 @@ public class Reminder extends BroadcastReceiver {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? Api26.builder(c) : new Notification.Builder(c);
         b.setSmallIcon(R.drawable.ic_notify)
                 .setContentTitle("istii_lingo")
-                .setContentText(due + " ta word review korar baki")
+                .setContentText(due + (due == 1 ? " word is" : " words are") + " waiting for review")
                 .setContentIntent(open)
                 .setAutoCancel(true);
         ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).notify(1, b.build());

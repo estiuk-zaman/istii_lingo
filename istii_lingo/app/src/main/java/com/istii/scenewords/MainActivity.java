@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
+import android.view.HapticFeedbackConstants;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -42,7 +43,7 @@ public class MainActivity extends Activity {
     private static final int REQ_IMPORT = 2;
     private static final int REQ_SUBTITLE = 4;
     private static final int MAX_SUBTITLE_BYTES = 2 * 1024 * 1024;
-    private static final int MAX_IMPORT_BYTES = 10 * 1024 * 1024;
+    private static final int MAX_IMPORT_BYTES = 40 * 1024 * 1024;
 
     private WebView web;
     private TextToSpeech tts;
@@ -77,7 +78,7 @@ public class MainActivity extends Activity {
         });
 
         web = new WebView(this);
-        web.setBackgroundColor(0xFF14152B);
+        web.setBackgroundColor(0xFF0D0B1C);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -304,6 +305,9 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void keepAwake(boolean on) { keepScreenOn(on); }
+
+        @JavascriptInterface
         public void setKey(String key) { prefs().edit().putString("key", key.trim()).apply(); }
 
         @JavascriptInterface
@@ -322,7 +326,7 @@ public class MainActivity extends Activity {
                             + model + ":generateContent").openConnection();
                     c.setRequestMethod("POST");
                     c.setConnectTimeout(20000);
-                    c.setReadTimeout(60000);
+                    c.setReadTimeout(120000);
                     c.setDoOutput(true);
                     c.setRequestProperty("Content-Type", "application/json");
                     c.setRequestProperty("x-goog-api-key", key);
@@ -344,6 +348,14 @@ public class MainActivity extends Activity {
                 }
                 js("window.onAi(" + JSONObject.quote(id) + "," + status + "," + JSONObject.quote(text) + ")");
             }).start();
+        }
+
+        @JavascriptInterface
+        public void haptic() {
+            runOnUiThread(() -> {
+                if (web != null) web.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY,
+                        HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+            });
         }
 
         @JavascriptInterface
@@ -389,7 +401,7 @@ public class MainActivity extends Activity {
             try {
                 writeAtomic(new File(getFilesDir(), "subtitle.json"), json);
             } catch (IOException e) {
-                toast("Subtitle save hoyni");
+                toast("Could not save the subtitle");
             }
         }
 
